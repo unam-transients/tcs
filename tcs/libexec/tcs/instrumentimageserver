@@ -106,10 +106,12 @@ then
         compacttime=$(date -u --date "$dateandtime" +"%H%M%S")
         compactdateandtime=$(date -u --date "$dateandtime" +"%Y%m%dT%H%M%S")
       
-        nice -n +20 convert \
+        # Exclude bias and overscan pixels from the contrast calculation.
+        # FITS row 1 is at the bottom of the displayed image.
+        nice -n +20 convert latest$suffix.fits \
+          -gravity SouthWest -crop "$datacrop" +repage \
           -normalize -negate \
-          -crop $datacrop +repage \
-          latest$suffix.fits latest$suffix.png
+          latest$suffix.png
 
         nice -n +20 convert \
           -fill none -stroke red -strokewidth $cw -draw "circle $cx,$cy $cx,$(expr $cy + $cr)" \
